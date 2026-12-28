@@ -4,15 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>حاسبة الدليفري</title>
-
-  <!-- PWA Manifest & Theme -->
   <link rel="manifest" href="/delivery/manifest.json" />
   <meta name="theme-color" content="#047857" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="حاسبة الدليفري" />
-
   <style>
     :root {
       --bg: #f0fdf4;
@@ -26,9 +19,7 @@
       --danger: #dc2626;
       --whatsapp: #16a34a;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
@@ -37,13 +28,7 @@
       min-height: 100vh;
       padding-bottom: 32px;
     }
-
-    .app {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
+    .app { max-width: 520px; margin: 0 auto; padding: 12px; }
     .header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
@@ -51,26 +36,9 @@
       padding: 16px;
       box-shadow: 0 8px 24px rgba(4, 120, 87, 0.22);
     }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .subtitle {
-      margin: 4px 0 0;
-      font-size: 13px;
-      opacity: 0.92;
-    }
-
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .title { margin: 0; font-size: 20px; font-weight: 800; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
     .icon-btn {
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.28);
@@ -81,14 +49,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .tab {
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -99,13 +60,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    .tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -114,7 +69,6 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 10px rgba(4, 120, 87, 0.05);
     }
-
     .hero {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
@@ -122,52 +76,15 @@
       padding: 16px;
       margin-bottom: 12px;
     }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .hero-box {
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hero-box { background: rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 12px; }
     .hero-label { font-size: 12px; opacity: 0.9; }
     .hero-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
-
-    .breakdown {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .breakdown div {
-      background: rgba(0, 0, 0, 0.14);
-      border-radius: 12px;
-      padding: 9px 10px;
-      font-size: 13px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input[type="number"],
-    input[type="date"] {
+    .breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .breakdown div { background: rgba(0, 0, 0, 0.14); border-radius: 12px; padding: 9px 10px; font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    input[type="number"], input[type="date"] {
       width: 100%;
       border: 1.5px solid #cbd5e1;
       border-radius: 14px;
@@ -178,52 +95,17 @@
       background: #f8fafc;
       outline: none;
     }
-
-    input:focus {
-      border-color: var(--primary);
-      background: var(--primary-light);
-    }
-
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
+    input:focus { border-color: var(--primary); background: var(--primary-light); }
+    .btn { width: 100%; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-wa { background: var(--whatsapp); color: #fff; margin-top: 10px; }
     .btn-soft { background: var(--primary-light); color: var(--primary-dark); border: 1px solid var(--border); }
     .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
-
-    .actions-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .summary-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .pill {
-      background: var(--primary-light);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-
+    .actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .pill { background: var(--primary-light); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
     .pill small { display: block; color: var(--muted); font-size: 11px; }
     .pill strong { font-size: 16px; color: var(--primary-dark); }
-
     .log-item {
       display: flex;
       align-items: center;
@@ -235,34 +117,12 @@
       margin-top: 8px;
       background: #fff;
     }
-
     .log-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .log-actions { display: flex; gap: 6px; }
-    .mini-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .cal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-
+    .mini-btn { border: none; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
     .cal-dow { font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 0; }
-
     .cal-day {
       border: 1px solid #e2e8f0;
       border-radius: 12px;
@@ -275,17 +135,9 @@
       justify-content: space-between;
       align-items: center;
     }
-
-    .cal-day.worked {
-      background: #dcfce7;
-      border-color: #16a34a;
-      color: var(--primary-dark);
-      font-weight: 800;
-    }
-
+    .cal-day.worked { background: #dcfce7; border-color: #16a34a; color: var(--primary-dark); font-weight: 800; }
     .cal-day.empty { background: transparent; border: none; cursor: default; }
     .cal-orders { font-size: 10px; }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -296,17 +148,8 @@
       padding: 16px;
       z-index: 50;
     }
-
     .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 20px;
-      padding: 16px;
-    }
-
+    .modal { width: 100%; max-width: 420px; background: #fff; border-radius: 20px; padding: 16px; }
     .hidden { display: none; }
     .toast {
       position: fixed;
@@ -345,7 +188,6 @@
       <button class="tab" data-tab="calendar" type="button">التقويم</button>
     </nav>
 
-    <!-- تبويب الحاسبة السريعة -->
     <section id="tab-quick">
       <div class="hero">
         <div class="hero-grid">
@@ -375,12 +217,10 @@
             <input id="qOrders" type="number" inputmode="numeric" min="0" step="1" value="500" />
           </div>
         </div>
-
         <div style="margin-top: 12px;">
           <label for="qAdvance">السلف (-)</label>
           <input id="qAdvance" type="number" inputmode="decimal" min="0" step="1" value="0" />
         </div>
-
         <button class="btn btn-wa" id="qWaBtn" type="button">إرسال التقرير واتساب</button>
         <div class="actions-2">
           <button class="btn btn-soft" id="qSaveBtn" type="button">حفظ الأرقام</button>
@@ -389,7 +229,6 @@
       </div>
     </section>
 
-    <!-- تبويب السجل اليومي -->
     <section id="tab-log" class="hidden">
       <div class="card">
         <h3 style="margin: 0 0 10px; font-size: 16px;">إضافة / تعديل يوم عمل</h3>
@@ -428,7 +267,6 @@
             <input id="toDate" type="date" />
           </div>
         </div>
-
         <div class="summary-row">
           <div class="pill"><small>الأيام</small><strong id="fDays">0</strong></div>
           <div class="pill"><small>الأوردرات</small><strong id="fOrders">0</strong></div>
@@ -438,13 +276,11 @@
           <div class="pill"><small>الإجمالي</small><strong id="fTotal">0 ج</strong></div>
           <div class="pill" style="grid-column: span 2;"><small>الصافي بعد السلف</small><strong id="fNet">0 ج</strong></div>
         </div>
-
         <button class="btn btn-wa" id="fWaBtn" type="button">إرسال تقرير الفترة واتساب</button>
         <div id="logList"></div>
       </div>
     </section>
 
-    <!-- تبويب التقويم -->
     <section id="tab-calendar" class="hidden">
       <div class="card">
         <div class="cal-head">
@@ -457,7 +293,6 @@
       </div>
     </section>
 
-    <!-- نسخة احتياطية -->
     <div class="card">
       <h3 style="margin: 0 0 8px; font-size: 15px;">نسخة احتياطية (بدون نت)</h3>
       <div class="actions-2">
@@ -468,7 +303,6 @@
     </div>
   </div>
 
-  <!-- نافذة الإعدادات -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <h3 style="margin: 0 0 12px;">إعدادات الحساب</h3>
@@ -493,7 +327,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "delivery_calc_v3_state";
+      const STORAGE_KEY = "delivery_calc_v4_state";
       const memoryFallback = {};
 
       function readStorage() {
@@ -507,9 +341,7 @@
 
       function writeStorage(data) {
         memoryFallback[STORAGE_KEY] = data;
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
       }
 
       function todayISO() {
@@ -545,9 +377,7 @@
         showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
       }
 
-      function saveState() {
-        writeStorage(state);
-      }
+      function saveState() { writeStorage(state); }
 
       function renderRates() {
         document.getElementById("ratesLabel").textContent =
@@ -558,7 +388,6 @@
         const days = num(document.getElementById("qDays").value);
         const orders = num(document.getElementById("qOrders").value);
         const advance = num(document.getElementById("qAdvance").value);
-
         const daysPay = days * num(state.dayRate);
         const ordersPay = orders * num(state.orderRate);
         const total = daysPay + ordersPay;
@@ -574,11 +403,7 @@
         const from = document.getElementById("fromDate").value;
         const to = document.getElementById("toDate").value;
         return state.logs
-          .filter((item) => {
-            if (from && item.date < from) return false;
-            if (to && item.date > to) return false;
-            return true;
-          })
+          .filter((item) => (!from || item.date >= from) && (!to || item.date <= to))
           .sort((a, b) => b.date.localeCompare(a.date));
       }
 
@@ -590,4 +415,254 @@
         const total = days * num(state.dayRate) + orders * num(state.orderRate);
         const net = total - advance;
 
-        document.getElementById("
+        document.getElementById("fDays").textContent = days;
+        document.getElementById("fOrders").textContent = orders;
+        document.getElementById("fAdvance").textContent = fmt(advance);
+        document.getElementById("fTotal").textContent = fmt(total);
+        document.getElementById("fNet").textContent = fmt(net);
+
+        const list = document.getElementById("logList");
+        list.innerHTML = "";
+        if (!filtered.length) {
+          list.innerHTML = `<p style="text-align:center;color:#64748b;margin-top:14px;">لا توجد أيام مسجلة في هذه الفترة</p>`;
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "log-item";
+          row.innerHTML = `
+            <div>
+              <strong>${item.date}</strong>
+              <div class="log-meta">أوردرات: ${num(item.orders)} • سلفة: ${fmt(num(item.advance))}</div>
+            </div>
+            <div class="log-actions">
+              <button class="mini-btn" style="background:#ecfdf5;color:#047857;" type="button">تعديل</button>
+              <button class="mini-btn" style="background:#fef2f2;color:#dc2626;" type="button">حذف</button>
+            </div>
+          `;
+          const [editBtn, delBtn] = row.querySelectorAll("button");
+          editBtn.addEventListener("click", () => {
+            document.getElementById("logDate").value = item.date;
+            document.getElementById("logOrders").value = num(item.orders);
+            document.getElementById("logAdvance").value = num(item.advance);
+            showToast("تم تحميل اليوم للتعديل");
+          });
+          delBtn.addEventListener("click", () => {
+            state.logs = state.logs.filter((x) => x.date !== item.date);
+            saveState();
+            renderLog();
+            renderCalendar();
+            showToast("تم حذف اليوم");
+          });
+          list.appendChild(row);
+        });
+      }
+
+      const monthNames = [
+        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+      ];
+      const dowNames = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+
+      function renderCalendar() {
+        document.getElementById("calDow").innerHTML = dowNames.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+        const y = state.calYear;
+        const m = state.calMonth;
+        document.getElementById("calTitle").textContent = `${monthNames[m]} ${y}`;
+
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const map = new Map(state.logs.map((x) => [x.date, x]));
+        const grid = document.getElementById("calGrid");
+        grid.innerHTML = "";
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement("div");
+          empty.className = "cal-day empty";
+          grid.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const rec = map.get(iso);
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cal-day" + (rec ? " worked" : "");
+          cell.innerHTML = `<span>${day}</span><span class="cal-orders">${rec ? num(rec.orders) + " أ" : ""}</span>`;
+          cell.addEventListener("click", () => {
+            document.getElementById("logDate").value = iso;
+            document.getElementById("logOrders").value = rec ? num(rec.orders) : 0;
+            document.getElementById("logAdvance").value = rec ? num(rec.advance) : 0;
+            switchTab("log");
+          });
+          grid.appendChild(cell);
+        }
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        document.getElementById("tab-quick").classList.toggle("hidden", tab !== "quick");
+        document.getElementById("tab-log").classList.toggle("hidden", tab !== "log");
+        document.getElementById("tab-calendar").classList.toggle("hidden", tab !== "calendar");
+        if (tab === "log") renderLog();
+        if (tab === "calendar") renderCalendar();
+      }
+
+      function sendWhatsApp(text) {
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+      }
+
+      document.getElementById("qDays").value = num(state.quick.days);
+      document.getElementById("qOrders").value = num(state.quick.orders);
+      document.getElementById("qAdvance").value = num(state.quick.advance);
+      document.getElementById("logDate").value = todayISO();
+
+      renderRates();
+      renderQuick();
+      renderLog();
+      renderCalendar();
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      ["qDays", "qOrders", "qAdvance"].forEach((id) => {
+        const el = document.getElementById(id);
+        const onChange = () => {
+          state.quick = {
+            days: num(document.getElementById("qDays").value),
+            orders: num(document.getElementById("qOrders").value),
+            advance: num(document.getElementById("qAdvance").value)
+          };
+          saveState();
+          renderQuick();
+        };
+        el.addEventListener("input", onChange);
+        el.addEventListener("change", onChange);
+      });
+
+      document.getElementById("qSaveBtn").addEventListener("click", () => { saveState(); showToast("تم حفظ الأرقام"); });
+      document.getElementById("qResetBtn").addEventListener("click", () => {
+        document.getElementById("qDays").value = 0;
+        document.getElementById("qOrders").value = 0;
+        document.getElementById("qAdvance").value = 0;
+        state.quick = { days: 0, orders: 0, advance: 0 };
+        saveState();
+        renderQuick();
+        showToast("تم التصفير");
+      });
+
+      document.getElementById("qWaBtn").addEventListener("click", () => {
+        const days = num(document.getElementById("qDays").value);
+        const orders = num(document.getElementById("qOrders").value);
+        const advance = num(document.getElementById("qAdvance").value);
+        const total = days * num(state.dayRate) + orders * num(state.orderRate);
+        const net = total - advance;
+        sendWhatsApp(`تقرير حاسبة الدليفري\nالأيام: ${days}\nالأوردرات: ${orders}\nالسلف: ${fmt(advance)}\nالإجمالي: ${fmt(total)}\nالصافي بعد السلف: ${fmt(net)}`);
+      });
+
+      document.getElementById("saveLogBtn").addEventListener("click", () => {
+        const date = document.getElementById("logDate").value;
+        if (!date) return showToast("اختر التاريخ أولاً");
+        const entry = { date, orders: num(document.getElementById("logOrders").value), advance: num(document.getElementById("logAdvance").value) };
+        const idx = state.logs.findIndex((x) => x.date === date);
+        if (idx >= 0) state.logs[idx] = entry; else state.logs.push(entry);
+        saveState();
+        renderLog();
+        renderCalendar();
+        showToast("تم حفظ اليوم");
+      });
+
+      document.getElementById("clearLogFormBtn").addEventListener("click", () => {
+        document.getElementById("logDate").value = todayISO();
+        document.getElementById("logOrders").value = 0;
+        document.getElementById("logAdvance").value = 0;
+      });
+
+      ["fromDate", "toDate"].forEach((id) => document.getElementById(id).addEventListener("change", renderLog));
+      document.getElementById("allDatesBtn").addEventListener("click", () => {
+        document.getElementById("fromDate").value = "";
+        document.getElementById("toDate").value = "";
+        renderLog();
+      });
+
+      document.getElementById("fWaBtn").addEventListener("click", () => {
+        const filtered = getFilteredLogs();
+        const days = filtered.length;
+        const orders = filtered.reduce((s, x) => s + num(x.orders), 0);
+        const advance = filtered.reduce((s, x) => s + num(x.advance), 0);
+        const total = days * num(state.dayRate) + orders * num(state.orderRate);
+        const net = total - advance;
+        const from = document.getElementById("fromDate").value || "البداية";
+        const to = document.getElementById("toDate").value || "الآن";
+        sendWhatsApp(`تقرير فترة (${from} إلى ${to})\nالأيام: ${days}\nالأوردرات: ${orders}\nالسلف: ${fmt(advance)}\nالإجمالي: ${fmt(total)}\nالصافي بعد السلف: ${fmt(net)}`);
+      });
+
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        state.calMonth -= 1;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+        saveState();
+        renderCalendar();
+      });
+
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        state.calMonth += 1;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+        saveState();
+        renderCalendar();
+      });
+
+      const modal = document.getElementById("settingsModal");
+      document.getElementById("openSettingsBtn").addEventListener("click", () => {
+        document.getElementById("setDayRate").value = num(state.dayRate);
+        document.getElementById("setOrderRate").value = num(state.orderRate);
+        modal.classList.add("open");
+      });
+      document.getElementById("closeSettingsBtn").addEventListener("click", () => modal.classList.remove("open"));
+      document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+        state.dayRate = num(document.getElementById("setDayRate").value);
+        state.orderRate = num(document.getElementById("setOrderRate").value);
+        saveState();
+        renderRates();
+        renderQuick();
+        renderLog();
+        modal.classList.remove("open");
+        showToast("تم حفظ الإعدادات");
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `delivery-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+      document.getElementById("importFile").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            state = Object.assign({}, defaultState, parsed);
+            state.quick = Object.assign({}, defaultState.quick, state.quick || {});
+            if (!Array.isArray(state.logs)) state.logs = [];
+            saveState();
+            document.getElementById("qDays").value = num(state.quick.days);
+            document.getElementById("qOrders").value = num(state.quick.orders);
+            document.getElementById("qAdvance").value = num(state.quick.advance);
+            renderRates(); renderQuick(); renderLog(); renderCalendar();
+            showToast("تم استيراد النسخة الاحتياطية");
+          } catch (_) { showToast("ملف غير صالح"); }
+        };
+        reader.readAsText(file);
+      });
+    })();
+  </script>
+</body>
+</html>
