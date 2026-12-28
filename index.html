@@ -38,7 +38,7 @@
     }
     .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .title { margin: 0; font-size: 20px; font-weight: 800; }
-    .subtitle { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; opacity: 0.92; line-height: 1.5; }
     .icon-btn {
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.28);
@@ -48,6 +48,7 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .tab {
@@ -82,6 +83,7 @@
     .hero-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
     .breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .breakdown div { background: rgba(0, 0, 0, 0.14); border-radius: 12px; padding: 9px 10px; font-size: 13px; }
+    .breakdown .full-span { grid-column: span 2; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
     input[type="number"], input[type="date"] {
@@ -103,6 +105,7 @@
     .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     .actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .summary-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
     .pill { background: var(--primary-light); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
     .pill small { display: block; color: var(--muted); font-size: 11px; }
     .pill strong { font-size: 16px; color: var(--primary-dark); }
@@ -166,6 +169,8 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
       z-index: 90;
+      max-width: 92vw;
+      text-align: center;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -176,7 +181,7 @@
       <div class="header-top">
         <div>
           <h1 class="title">حاسبة الدليفري</h1>
-          <p class="subtitle" id="ratesLabel">اليومية: 250 ج • الأوردر: 25 ج</p>
+          <p class="subtitle" id="ratesLabel">اليومية: 250 ج • الأوردر: 25 ج • مرتجع: 10 / 17.5 ج</p>
         </div>
         <button class="icon-btn" id="openSettingsBtn" type="button">⚙️ الإعدادات</button>
       </div>
@@ -201,8 +206,9 @@
           </div>
         </div>
         <div class="breakdown">
-          <div id="qDaysCalc">أجر الأيام: 0</div>
-          <div id="qOrdersCalc">أجر الأوردرات: 0</div>
+          <div id="qDaysCalc">أجر الأيام: 0 ج</div>
+          <div id="qOrdersCalc">أجر الأوردرات: 0 ج</div>
+          <div id="qReturnsCalc" class="full-span">أجر المرتجع: 0 ج</div>
         </div>
       </div>
 
@@ -215,6 +221,16 @@
           <div>
             <label for="qOrders">عدد الأوردرات</label>
             <input id="qOrders" type="number" inputmode="numeric" min="0" step="1" value="500" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 12px;">
+          <div>
+            <label for="qRet1" id="qRet1Label">مرتجع 1 (10 ج)</label>
+            <input id="qRet1" type="number" inputmode="numeric" min="0" step="1" value="0" />
+          </div>
+          <div>
+            <label for="qRet2" id="qRet2Label">مرتجع 2 (17.5 ج)</label>
+            <input id="qRet2" type="number" inputmode="numeric" min="0" step="1" value="0" />
           </div>
         </div>
         <div style="margin-top: 12px;">
@@ -240,6 +256,16 @@
           <div>
             <label for="logOrders">عدد الأوردرات</label>
             <input id="logOrders" type="number" inputmode="numeric" min="0" step="1" value="0" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div>
+            <label for="logRet1" id="logRet1Label">مرتجع 1 (10 ج)</label>
+            <input id="logRet1" type="number" inputmode="numeric" min="0" step="1" value="0" />
+          </div>
+          <div>
+            <label for="logRet2" id="logRet2Label">مرتجع 2 (17.5 ج)</label>
+            <input id="logRet2" type="number" inputmode="numeric" min="0" step="1" value="0" />
           </div>
         </div>
         <div style="margin-top: 10px;">
@@ -272,8 +298,11 @@
           <div class="pill"><small>الأوردرات</small><strong id="fOrders">0</strong></div>
           <div class="pill"><small>السلف</small><strong id="fAdvance">0 ج</strong></div>
         </div>
-        <div class="summary-row">
+        <div class="summary-row cols-2">
+          <div class="pill"><small>المرتجع</small><strong id="fReturns">0 ج</strong></div>
           <div class="pill"><small>الإجمالي</small><strong id="fTotal">0 ج</strong></div>
+        </div>
+        <div class="summary-row cols-2">
           <div class="pill" style="grid-column: span 2;"><small>الصافي بعد السلف</small><strong id="fNet">0 ج</strong></div>
         </div>
         <button class="btn btn-wa" id="fWaBtn" type="button">إرسال تقرير الفترة واتساب</button>
@@ -309,11 +338,21 @@
       <div class="grid-2">
         <div>
           <label for="setDayRate">أجر اليوم (ج)</label>
-          <input id="setDayRate" type="number" inputmode="decimal" min="0" step="1" />
+          <input id="setDayRate" type="number" inputmode="decimal" min="0" step="0.5" />
         </div>
         <div>
           <label for="setOrderRate">أجر الأوردر (ج)</label>
-          <input id="setOrderRate" type="number" inputmode="decimal" min="0" step="1" />
+          <input id="setOrderRate" type="number" inputmode="decimal" min="0" step="0.5" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label for="setRet1Rate">سعر مرتجع 1 (ج)</label>
+          <input id="setRet1Rate" type="number" inputmode="decimal" min="0" step="0.5" />
+        </div>
+        <div>
+          <label for="setRet2Rate">سعر مرتجع 2 (ج)</label>
+          <input id="setRet2Rate" type="number" inputmode="decimal" min="0" step="0.5" />
         </div>
       </div>
       <div class="actions-2" style="margin-top:14px;">
@@ -327,12 +366,13 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "delivery_calc_v4_state";
+      const STORAGE_KEY = "delivery_calc_v5_state";
+      const LEGACY_KEY = "delivery_calc_v4_state";
       const memoryFallback = {};
 
       function readStorage() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
           return raw ? JSON.parse(raw) : null;
         } catch (_) {
           return memoryFallback[STORAGE_KEY] || null;
@@ -353,7 +393,9 @@
       const defaultState = {
         dayRate: 250,
         orderRate: 25,
-        quick: { days: 26, orders: 500, advance: 0 },
+        ret1Rate: 10,
+        ret2Rate: 17.5,
+        quick: { days: 26, orders: 500, ret1: 0, ret2: 0, advance: 0 },
         logs: [],
         calYear: new Date().getFullYear(),
         calMonth: new Date().getMonth()
@@ -367,34 +409,54 @@
         const n = parseFloat(String(v ?? "").replace(/,/g, ""));
         return Number.isFinite(n) && n >= 0 ? n : 0;
       };
-      const fmt = (n) => Math.round(n).toLocaleString("en-US") + " ج";
+      const fmtRate = (n) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2))));
+      const fmt = (n) => {
+        const rounded = Math.round(n * 100) / 100;
+        const opts = Number.isInteger(rounded) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+        return rounded.toLocaleString("en-US", opts) + " ج";
+      };
 
       function showToast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
       }
 
       function saveState() { writeStorage(state); }
 
+      function calcReturnsPay(ret1, ret2) {
+        return num(ret1) * num(state.ret1Rate) + num(ret2) * num(state.ret2Rate);
+      }
+
       function renderRates() {
+        const r1 = fmtRate(num(state.ret1Rate));
+        const r2 = fmtRate(num(state.ret2Rate));
         document.getElementById("ratesLabel").textContent =
-          `اليومية: ${num(state.dayRate)} ج • الأوردر: ${num(state.orderRate)} ج`;
+          `اليومية: ${fmtRate(num(state.dayRate))} ج • الأوردر: ${fmtRate(num(state.orderRate))} ج • مرتجع: ${r1} / ${r2} ج`;
+        document.getElementById("qRet1Label").textContent = `مرتجع 1 (${r1} ج)`;
+        document.getElementById("qRet2Label").textContent = `مرتجع 2 (${r2} ج)`;
+        document.getElementById("logRet1Label").textContent = `مرتجع 1 (${r1} ج)`;
+        document.getElementById("logRet2Label").textContent = `مرتجع 2 (${r2} ج)`;
       }
 
       function renderQuick() {
         const days = num(document.getElementById("qDays").value);
         const orders = num(document.getElementById("qOrders").value);
+        const ret1 = num(document.getElementById("qRet1").value);
+        const ret2 = num(document.getElementById("qRet2").value);
         const advance = num(document.getElementById("qAdvance").value);
+
         const daysPay = days * num(state.dayRate);
         const ordersPay = orders * num(state.orderRate);
-        const total = daysPay + ordersPay;
+        const returnsPay = calcReturnsPay(ret1, ret2);
+        const total = daysPay + ordersPay + returnsPay;
         const net = total - advance;
 
         document.getElementById("qDaysCalc").textContent = `أجر الأيام: ${fmt(daysPay)}`;
         document.getElementById("qOrdersCalc").textContent = `أجر الأوردرات: ${fmt(ordersPay)}`;
+        document.getElementById("qReturnsCalc").textContent = `أجر المرتجع: ${fmt(returnsPay)}`;
         document.getElementById("qTotal").textContent = fmt(total);
         document.getElementById("qNet").textContent = fmt(net);
       }
@@ -411,13 +473,18 @@
         const filtered = getFilteredLogs();
         const days = filtered.length;
         const orders = filtered.reduce((s, x) => s + num(x.orders), 0);
+        const ret1Sum = filtered.reduce((s, x) => s + num(x.ret1), 0);
+        const ret2Sum = filtered.reduce((s, x) => s + num(x.ret2), 0);
         const advance = filtered.reduce((s, x) => s + num(x.advance), 0);
-        const total = days * num(state.dayRate) + orders * num(state.orderRate);
+
+        const returnsPay = calcReturnsPay(ret1Sum, ret2Sum);
+        const total = days * num(state.dayRate) + orders * num(state.orderRate) + returnsPay;
         const net = total - advance;
 
         document.getElementById("fDays").textContent = days;
         document.getElementById("fOrders").textContent = orders;
         document.getElementById("fAdvance").textContent = fmt(advance);
+        document.getElementById("fReturns").textContent = fmt(returnsPay);
         document.getElementById("fTotal").textContent = fmt(total);
         document.getElementById("fNet").textContent = fmt(net);
 
@@ -429,12 +496,14 @@
         }
 
         filtered.forEach((item) => {
+          const r1 = num(item.ret1);
+          const r2 = num(item.ret2);
           const row = document.createElement("div");
           row.className = "log-item";
           row.innerHTML = `
             <div>
               <strong>${item.date}</strong>
-              <div class="log-meta">أوردرات: ${num(item.orders)} • سلفة: ${fmt(num(item.advance))}</div>
+              <div class="log-meta">أوردرات: ${num(item.orders)} • مرتجع: ${r1} / ${r2} • سلفة: ${fmt(num(item.advance))}</div>
             </div>
             <div class="log-actions">
               <button class="mini-btn" style="background:#ecfdf5;color:#047857;" type="button">تعديل</button>
@@ -445,6 +514,8 @@
           editBtn.addEventListener("click", () => {
             document.getElementById("logDate").value = item.date;
             document.getElementById("logOrders").value = num(item.orders);
+            document.getElementById("logRet1").value = r1;
+            document.getElementById("logRet2").value = r2;
             document.getElementById("logAdvance").value = num(item.advance);
             showToast("تم تحميل اليوم للتعديل");
           });
@@ -493,6 +564,8 @@
           cell.addEventListener("click", () => {
             document.getElementById("logDate").value = iso;
             document.getElementById("logOrders").value = rec ? num(rec.orders) : 0;
+            document.getElementById("logRet1").value = rec ? num(rec.ret1) : 0;
+            document.getElementById("logRet2").value = rec ? num(rec.ret2) : 0;
             document.getElementById("logAdvance").value = rec ? num(rec.advance) : 0;
             switchTab("log");
           });
@@ -513,9 +586,15 @@
         window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
       }
 
-      document.getElementById("qDays").value = num(state.quick.days);
-      document.getElementById("qOrders").value = num(state.quick.orders);
-      document.getElementById("qAdvance").value = num(state.quick.advance);
+      function syncQuickInputsFromState() {
+        document.getElementById("qDays").value = num(state.quick.days);
+        document.getElementById("qOrders").value = num(state.quick.orders);
+        document.getElementById("qRet1").value = num(state.quick.ret1);
+        document.getElementById("qRet2").value = num(state.quick.ret2);
+        document.getElementById("qAdvance").value = num(state.quick.advance);
+      }
+
+      syncQuickInputsFromState();
       document.getElementById("logDate").value = todayISO();
 
       renderRates();
@@ -527,12 +606,14 @@
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
-      ["qDays", "qOrders", "qAdvance"].forEach((id) => {
+      ["qDays", "qOrders", "qRet1", "qRet2", "qAdvance"].forEach((id) => {
         const el = document.getElementById(id);
         const onChange = () => {
           state.quick = {
             days: num(document.getElementById("qDays").value),
             orders: num(document.getElementById("qOrders").value),
+            ret1: num(document.getElementById("qRet1").value),
+            ret2: num(document.getElementById("qRet2").value),
             advance: num(document.getElementById("qAdvance").value)
           };
           saveState();
@@ -544,10 +625,8 @@
 
       document.getElementById("qSaveBtn").addEventListener("click", () => { saveState(); showToast("تم حفظ الأرقام"); });
       document.getElementById("qResetBtn").addEventListener("click", () => {
-        document.getElementById("qDays").value = 0;
-        document.getElementById("qOrders").value = 0;
-        document.getElementById("qAdvance").value = 0;
-        state.quick = { days: 0, orders: 0, advance: 0 };
+        state.quick = { days: 0, orders: 0, ret1: 0, ret2: 0, advance: 0 };
+        syncQuickInputsFromState();
         saveState();
         renderQuick();
         showToast("تم التصفير");
@@ -556,16 +635,27 @@
       document.getElementById("qWaBtn").addEventListener("click", () => {
         const days = num(document.getElementById("qDays").value);
         const orders = num(document.getElementById("qOrders").value);
+        const ret1 = num(document.getElementById("qRet1").value);
+        const ret2 = num(document.getElementById("qRet2").value);
         const advance = num(document.getElementById("qAdvance").value);
-        const total = days * num(state.dayRate) + orders * num(state.orderRate);
+        const returnsPay = calcReturnsPay(ret1, ret2);
+        const total = days * num(state.dayRate) + orders * num(state.orderRate) + returnsPay;
         const net = total - advance;
-        sendWhatsApp(`تقرير حاسبة الدليفري\nالأيام: ${days}\nالأوردرات: ${orders}\nالسلف: ${fmt(advance)}\nالإجمالي: ${fmt(total)}\nالصافي بعد السلف: ${fmt(net)}`);
+        sendWhatsApp(
+          `تقرير حاسبة الدليفري\nالأيام: ${days}\nالأوردرات: ${orders}\nمرتجع 1 (${fmtRate(num(state.ret1Rate))} ج): ${ret1}\nمرتجع 2 (${fmtRate(num(state.ret2Rate))} ج): ${ret2}\nأجر المرتجع: ${fmt(returnsPay)}\nالإجمالي: ${fmt(total)}\nالسلف: ${fmt(advance)}\nالصافي بعد السلف: ${fmt(net)}`
+        );
       });
 
       document.getElementById("saveLogBtn").addEventListener("click", () => {
         const date = document.getElementById("logDate").value;
         if (!date) return showToast("اختر التاريخ أولاً");
-        const entry = { date, orders: num(document.getElementById("logOrders").value), advance: num(document.getElementById("logAdvance").value) };
+        const entry = {
+          date,
+          orders: num(document.getElementById("logOrders").value),
+          ret1: num(document.getElementById("logRet1").value),
+          ret2: num(document.getElementById("logRet2").value),
+          advance: num(document.getElementById("logAdvance").value)
+        };
         const idx = state.logs.findIndex((x) => x.date === date);
         if (idx >= 0) state.logs[idx] = entry; else state.logs.push(entry);
         saveState();
@@ -577,6 +667,8 @@
       document.getElementById("clearLogFormBtn").addEventListener("click", () => {
         document.getElementById("logDate").value = todayISO();
         document.getElementById("logOrders").value = 0;
+        document.getElementById("logRet1").value = 0;
+        document.getElementById("logRet2").value = 0;
         document.getElementById("logAdvance").value = 0;
       });
 
@@ -591,12 +683,17 @@
         const filtered = getFilteredLogs();
         const days = filtered.length;
         const orders = filtered.reduce((s, x) => s + num(x.orders), 0);
+        const ret1Sum = filtered.reduce((s, x) => s + num(x.ret1), 0);
+        const ret2Sum = filtered.reduce((s, x) => s + num(x.ret2), 0);
         const advance = filtered.reduce((s, x) => s + num(x.advance), 0);
-        const total = days * num(state.dayRate) + orders * num(state.orderRate);
+        const returnsPay = calcReturnsPay(ret1Sum, ret2Sum);
+        const total = days * num(state.dayRate) + orders * num(state.orderRate) + returnsPay;
         const net = total - advance;
         const from = document.getElementById("fromDate").value || "البداية";
         const to = document.getElementById("toDate").value || "الآن";
-        sendWhatsApp(`تقرير فترة (${from} إلى ${to})\nالأيام: ${days}\nالأوردرات: ${orders}\nالسلف: ${fmt(advance)}\nالإجمالي: ${fmt(total)}\nالصافي بعد السلف: ${fmt(net)}`);
+        sendWhatsApp(
+          `تقرير فترة (${from} إلى ${to})\nالأيام: ${days}\nالأوردرات: ${orders}\nمرتجع 1 (${fmtRate(num(state.ret1Rate))} ج): ${ret1Sum}\nمرتجع 2 (${fmtRate(num(state.ret2Rate))} ج): ${ret2Sum}\nأجر المرتجع: ${fmt(returnsPay)}\nالإجمالي: ${fmt(total)}\nالسلف: ${fmt(advance)}\nالصافي بعد السلف: ${fmt(net)}`
+        );
       });
 
       document.getElementById("prevMonthBtn").addEventListener("click", () => {
@@ -617,12 +714,16 @@
       document.getElementById("openSettingsBtn").addEventListener("click", () => {
         document.getElementById("setDayRate").value = num(state.dayRate);
         document.getElementById("setOrderRate").value = num(state.orderRate);
+        document.getElementById("setRet1Rate").value = num(state.ret1Rate);
+        document.getElementById("setRet2Rate").value = num(state.ret2Rate);
         modal.classList.add("open");
       });
       document.getElementById("closeSettingsBtn").addEventListener("click", () => modal.classList.remove("open"));
       document.getElementById("saveSettingsBtn").addEventListener("click", () => {
         state.dayRate = num(document.getElementById("setDayRate").value);
         state.orderRate = num(document.getElementById("setOrderRate").value);
+        state.ret1Rate = num(document.getElementById("setRet1Rate").value);
+        state.ret2Rate = num(document.getElementById("setRet2Rate").value);
         saveState();
         renderRates();
         renderQuick();
@@ -632,13 +733,15 @@
       });
 
       document.getElementById("exportBtn").addEventListener("click", () => {
+        const fileName = `delivery-backup-${todayISO()}.json`;
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `delivery-backup-${todayISO()}.json`;
+        a.download = fileName;
         a.click();
         URL.revokeObjectURL(url);
+        showToast(`تم تصدير ${fileName}`);
       });
 
       document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
@@ -653,9 +756,7 @@
             state.quick = Object.assign({}, defaultState.quick, state.quick || {});
             if (!Array.isArray(state.logs)) state.logs = [];
             saveState();
-            document.getElementById("qDays").value = num(state.quick.days);
-            document.getElementById("qOrders").value = num(state.quick.orders);
-            document.getElementById("qAdvance").value = num(state.quick.advance);
+            syncQuickInputsFromState();
             renderRates(); renderQuick(); renderLog(); renderCalendar();
             showToast("تم استيراد النسخة الاحتياطية");
           } catch (_) { showToast("ملف غير صالح"); }
