@@ -1,793 +1,593 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#059669">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="حاسبة الدليفري">
-    <title>حاسبة الدليفري</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>حاسبة الدليفري</title>
 
-    <!-- Manifest مضمّن لدعم PWA و PWABuilder -->
-    <link rel="manifest" href='data:application/manifest+json,{"name":"حاسبة الدليفري","short_name":"الدليفري","start_url":".","display":"standalone","background_color":"#ecfdf5","theme_color":"#059669","dir":"rtl","lang":"ar","icons":[{"src":"https://placehold.co/192x192/059669/ffffff?text=DLV","sizes":"192x192","type":"image/png"},{"src":"https://placehold.co/512x512/059669/ffffff?text=DLV","sizes":"512x512","type":"image/png"}]}'>
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="/delivery/manifest.json" />
+  <meta name="theme-color" content="#047857" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="حاسبة الدليفري" />
 
-    <!-- خط Cairo العربي مع fallback آمن للنظام -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f0fdf4;
+      --card: #ffffff;
+      --primary: #047857;
+      --primary-dark: #065f46;
+      --primary-light: #ecfdf5;
+      --border: #bbf7d0;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #dc2626;
+      --whatsapp: #16a34a;
+    }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { cairo: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'] },
-                    colors: {
-                        em: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b'
-                        }
-                    }
-                }
-            }
-        };
-    </script>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-            background-color: #ecfdf5;
-            -webkit-tap-highlight-color: transparent;
-            padding-bottom: 56px;
-        }
-        /* إخفاء أسهم حقول الأرقام لتوفير مساحة أكبر على الموبايل */
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        .fade-in {
-            animation: fadeIn 0.2s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(4, 120, 87, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .tab {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--primary-dark);
+      border-radius: 14px;
+      padding: 11px 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(4, 120, 87, 0.05);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hero-box {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hero-label { font-size: 12px; opacity: 0.9; }
+    .hero-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+    .breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .breakdown div {
+      background: rgba(0, 0, 0, 0.14);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-wa { background: var(--whatsapp); color: #fff; margin-top: 10px; }
+    .btn-soft { background: var(--primary-light); color: var(--primary-dark); border: 1px solid var(--border); }
+    .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+
+    .actions-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      background: var(--primary-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .pill small { display: block; color: var(--muted); font-size: 11px; }
+    .pill strong { font-size: 16px; color: var(--primary-dark); }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-top: 8px;
+      background: #fff;
+    }
+
+    .log-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .log-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-dow { font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+
+    .cal-day {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 2px;
+      min-height: 54px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cal-day.worked {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .cal-day.empty { background: transparent; border: none; cursor: default; }
+    .cal-orders { font-size: 10px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; }
+  </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-em-200">
-
-    <!-- الهيدر العلوي -->
-    <header class="sticky top-0 z-30 bg-em-600 text-white shadow-md">
-        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-em-50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-extrabold leading-tight">حاسبة الدليفري</h1>
-                    <p id="headerRates" class="text-[11px] text-em-100 font-semibold">اليومية: 250 ج • الأوردر: 25 ج</p>
-                </div>
-            </div>
-            <!-- زر الإعدادات -->
-            <button type="button" id="btnOpenSettings" aria-label="الإعدادات" class="w-10 h-10 rounded-xl bg-em-700 hover:bg-em-800 active:scale-95 flex items-center justify-center transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
-                </svg>
-            </button>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <h1 class="title">حاسبة الدليفري</h1>
+          <p class="subtitle" id="ratesLabel">اليومية: 250 ج • الأوردر: 25 ج</p>
         </div>
-
-        <!-- تبويبات التنقل العلوية -->
-        <nav class="bg-em-700/95 border-t border-em-500/40">
-            <div class="max-w-md mx-auto px-3 py-2 grid grid-cols-3 gap-1.5">
-                <button type="button" id="tabBtnQuick" data-tab="quick" class="py-2.5 rounded-xl text-xs font-extrabold transition bg-white text-em-800 shadow-sm">
-                    حاسبة سريعة
-                </button>
-                <button type="button" id="tabBtnDaily" data-tab="daily" class="py-2.5 rounded-xl text-xs font-bold transition text-em-100 hover:bg-em-600/60">
-                    السجل اليومي
-                </button>
-                <button type="button" id="tabBtnCalendar" data-tab="calendar" class="py-2.5 rounded-xl text-xs font-bold transition text-em-100 hover:bg-em-600/60">
-                    التقويم
-                </button>
-            </div>
-        </nav>
+        <button class="icon-btn" id="openSettingsBtn" type="button">⚙️ الإعدادات</button>
+      </div>
     </header>
 
-    <main class="max-w-md mx-auto px-3.5 pt-4 space-y-4">
+    <nav class="tabs" aria-label="التبويبات">
+      <button class="tab active" data-tab="quick" type="button">حاسبة سريعة</button>
+      <button class="tab" data-tab="log" type="button">السجل اليومي</button>
+      <button class="tab" data-tab="calendar" type="button">التقويم</button>
+    </nav>
 
-        <!-- ======================================================= -->
-        <!-- 1. تبويب الحاسبة السريعة -->
-        <!-- ======================================================= -->
-        <section id="tabQuick" class="fade-in space-y-3.5">
-
-            <!-- بطاقة النتائج الفورية -->
-            <div class="bg-em-700 text-white rounded-3xl p-4 shadow-lg space-y-3">
-                <div class="grid grid-cols-2 gap-3 pb-3 border-b border-white/15">
-                    <div>
-                        <p class="text-[11px] text-em-100 font-semibold">الإجمالي (مستحقك)</p>
-                        <p id="qTotal" class="text-2xl font-extrabold tracking-tight mt-0.5">19,000 ج</p>
-                    </div>
-                    <div class="border-r border-white/15 pr-3">
-                        <p class="text-[11px] text-em-100 font-semibold">الصافي بعد السلف</p>
-                        <p id="qNet" class="text-2xl font-extrabold text-emerald-200 tracking-tight mt-0.5">19,000 ج</p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="bg-white/10 rounded-xl p-2.5">
-                        <span class="block text-em-100 text-[11px]">أجر الأيام</span>
-                        <span id="qDaysFormula" class="font-bold text-white">26 × 250 = 6,500 ج</span>
-                    </div>
-                    <div class="bg-white/10 rounded-xl p-2.5">
-                        <span class="block text-em-100 text-[11px]">أجر الأوردرات</span>
-                        <span id="qOrdersFormula" class="font-bold text-white">500 × 25 = 12,500 ج</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- حقول الإدخال الرئيسية -->
-            <div class="grid grid-cols-2 gap-3">
-                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-em-200">
-                    <label for="qDays" class="block text-xs font-extrabold text-em-800 mb-1.5">عدد الأيام</label>
-                    <input type="number" id="qDays" inputmode="numeric" min="0" value="26"
-                        class="w-full text-2xl font-extrabold text-center text-em-900 bg-em-50 border border-em-200 rounded-xl py-2.5 focus:outline-none focus:ring-2 focus:ring-em-500">
-                </div>
-                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-em-200">
-                    <label for="qOrders" class="block text-xs font-extrabold text-em-800 mb-1.5">عدد الأوردرات</label>
-                    <input type="number" id="qOrders" inputmode="numeric" min="0" value="500"
-                        class="w-full text-2xl font-extrabold text-center text-em-900 bg-em-50 border border-em-200 rounded-xl py-2.5 focus:outline-none focus:ring-2 focus:ring-em-500">
-                </div>
-            </div>
-
-            <!-- حقل السلف فقط -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-200">
-                <label for="qAdvances" class="block text-xs font-extrabold text-orange-700 mb-1.5">السلف (-)</label>
-                <input type="number" id="qAdvances" inputmode="decimal" min="0" step="any" value="0"
-                    class="w-full text-2xl font-extrabold text-center text-orange-900 bg-orange-50/70 border border-orange-200 rounded-xl py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400">
-            </div>
-
-            <!-- أزرار الإجراءات -->
-            <div class="space-y-2.5 pt-1">
-                <button type="button" id="btnQuickWhatsApp" class="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1eb958] active:scale-[0.99] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
-                    </svg>
-                    إرسال التقرير واتساب
-                </button>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" id="btnQuickSave" class="py-3 rounded-2xl bg-em-600 hover:bg-em-700 text-white font-bold text-xs shadow-sm transition">
-                        حفظ الأرقام
-                    </button>
-                    <button type="button" id="btnQuickReset" class="py-3 rounded-2xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs transition">
-                        تصفير
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ======================================================= -->
-        <!-- 2. تبويب السجل اليومي -->
-        <!-- ======================================================= -->
-        <section id="tabDaily" class="hidden fade-in space-y-4">
-            <!-- فورم إضافة / تعديل يوم (التاريخ + الأوردرات + سلفة فقط) -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-em-100 space-y-3">
-                <h2 class="text-sm font-extrabold text-em-900">إضافة / تعديل يوم عمل</h2>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label for="dDate" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
-                        <input type="date" id="dDate" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-em-500">
-                    </div>
-                    <div>
-                        <label for="dOrders" class="block text-xs font-bold text-em-800 mb-1">عدد الأوردرات</label>
-                        <input type="number" id="dOrders" inputmode="numeric" min="0" value="0" class="w-full text-sm font-bold text-center bg-em-50 border border-em-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-em-500">
-                    </div>
-                </div>
-                <div>
-                    <label for="dAdvances" class="block text-xs font-bold text-orange-700 mb-1">سلفة (-)</label>
-                    <input type="number" id="dAdvances" inputmode="decimal" min="0" step="any" value="0" class="w-full text-sm font-bold text-center text-orange-900 bg-orange-50/70 border border-orange-200 rounded-xl py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400">
-                </div>
-                <button type="button" id="btnAddDaily" class="w-full py-3 rounded-xl bg-em-600 hover:bg-em-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-sm transition">
-                    حفظ اليوم في السجل
-                </button>
-            </div>
-
-            <!-- فلتر من تاريخ - إلى تاريخ -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-em-100 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-extrabold text-em-900">تصفية وحساب فترة</h3>
-                    <button type="button" id="btnClearFilter" class="text-[11px] font-bold text-em-600 px-2 py-1 rounded-lg bg-em-50">كل الأيام</button>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label for="fFrom" class="block text-[11px] font-bold text-slate-500 mb-1">من تاريخ</label>
-                        <input type="date" id="fFrom" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
-                    </div>
-                    <div>
-                        <label for="fTo" class="block text-[11px] font-bold text-slate-500 mb-1">إلى تاريخ</label>
-                        <input type="date" id="fTo" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
-                    </div>
-                </div>
-                <!-- ملخص الفترة -->
-                <div class="grid grid-cols-2 gap-2 bg-em-50 rounded-xl p-3 text-xs border border-em-200">
-                    <div>الأيام: <b id="dSumDays" class="text-em-900">0</b></div>
-                    <div>الأوردرات: <b id="dSumOrders" class="text-em-900">0</b></div>
-                    <div>السلف: <b id="dSumAdvances" class="text-orange-700">0 ج</b></div>
-                    <div>الإجمالي: <b id="dSumTotal" class="text-em-900">0 ج</b></div>
-                    <div class="col-span-2 pt-1.5 border-t border-em-200/80 text-sm">الصافي بعد السلف: <b id="dSumNet" class="text-em-700 font-extrabold">0 ج</b></div>
-                </div>
-                <button type="button" id="btnDailyWhatsApp" class="w-full py-3 rounded-xl bg-[#25D366] hover:bg-[#1eb958] text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 transition">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
-                    </svg>
-                    إرسال تقرير الفترة واتساب
-                </button>
-            </div>
-
-            <!-- قائمة الأيام المحفوظة -->
-            <div id="dailyList" class="space-y-2"></div>
-        </section>
-
-        <!-- ======================================================= -->
-        <!-- 3. تبويب التقويم -->
-        <!-- ======================================================= -->
-        <section id="tabCalendar" class="hidden fade-in space-y-3">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-em-100">
-                <div class="flex items-center justify-between mb-4">
-                    <button type="button" id="btnPrevMonth" aria-label="الشهر السابق" class="w-10 h-10 rounded-xl bg-em-50 text-em-700 font-extrabold text-lg flex items-center justify-center active:scale-95 transition">‹</button>
-                    <h2 id="calHeader" class="text-sm font-extrabold text-em-900"></h2>
-                    <button type="button" id="btnNextMonth" aria-label="الشهر التالي" class="w-10 h-10 rounded-xl bg-em-50 text-em-700 font-extrabold text-lg flex items-center justify-center active:scale-95 transition">›</button>
-                </div>
-                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-2">
-                    <div>ح</div><div>ن</div><div>ث</div><div>ر</div><div>خ</div><div>ج</div><div>س</div>
-                </div>
-                <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
-            </div>
-            <p class="text-center text-xs text-slate-500">الأيام الخضراء هي أيام العمل المسجلة — اضغط على أي يوم للإضافة أو التعديل</p>
-        </section>
-
-    </main>
-
-    <!-- نافذة الإعدادات والنسخ الاحتياطي -->
-    <div id="settingsModal" class="fixed inset-0 z-50 bg-black/50 hidden items-end sm:items-center justify-center">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-extrabold text-em-900">الإعدادات والنسخ الاحتياطي</h2>
-                <button type="button" id="btnCloseSettingsX" aria-label="إغلاق" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label for="sDayRate" class="block text-xs font-bold text-slate-700 mb-1">سعر اليومية (ج)</label>
-                    <input type="number" id="sDayRate" inputmode="decimal" min="0" value="250" class="w-full text-lg font-extrabold text-center bg-em-50 border border-em-200 rounded-xl py-2.5">
-                </div>
-                <div>
-                    <label for="sOrderRate" class="block text-xs font-bold text-slate-700 mb-1">سعر الأوردر (ج)</label>
-                    <input type="number" id="sOrderRate" inputmode="decimal" min="0" value="25" class="w-full text-lg font-extrabold text-center bg-em-50 border border-em-200 rounded-xl py-2.5">
-                </div>
-            </div>
-
-            <div class="border-t border-slate-100 pt-3 space-y-2.5">
-                <p class="text-xs font-bold text-slate-600">النسخة الاحتياطية (JSON)</p>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" id="btnExportJSON" class="py-3 rounded-xl bg-em-50 text-em-800 border border-em-200 font-bold text-xs">
-                        تصدير نسخة احتياطية
-                    </button>
-                    <label class="py-3 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs text-center cursor-pointer flex items-center justify-center">
-                        استيراد نسخة احتياطية
-                        <input type="file" id="inputImportJSON" accept=".json" class="hidden">
-                    </label>
-                </div>
-            </div>
-
-            <button type="button" id="btnCloseSettingsDone" class="w-full py-3.5 rounded-xl bg-em-600 text-white font-extrabold text-sm">
-                تم
-            </button>
+    <!-- تبويب الحاسبة السريعة -->
+    <section id="tab-quick">
+      <div class="hero">
+        <div class="hero-grid">
+          <div class="hero-box">
+            <div class="hero-label">الإجمالي (مستحقك)</div>
+            <div class="hero-val" id="qTotal">0 ج</div>
+          </div>
+          <div class="hero-box">
+            <div class="hero-label">الصافي بعد السلف</div>
+            <div class="hero-val" id="qNet">0 ج</div>
+          </div>
         </div>
+        <div class="breakdown">
+          <div id="qDaysCalc">أجر الأيام: 0</div>
+          <div id="qOrdersCalc">أجر الأوردرات: 0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="qDays">عدد الأيام</label>
+            <input id="qDays" type="number" inputmode="numeric" min="0" step="1" value="26" />
+          </div>
+          <div>
+            <label for="qOrders">عدد الأوردرات</label>
+            <input id="qOrders" type="number" inputmode="numeric" min="0" step="1" value="500" />
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label for="qAdvance">السلف (-)</label>
+          <input id="qAdvance" type="number" inputmode="decimal" min="0" step="1" value="0" />
+        </div>
+
+        <button class="btn btn-wa" id="qWaBtn" type="button">إرسال التقرير واتساب</button>
+        <div class="actions-2">
+          <button class="btn btn-soft" id="qSaveBtn" type="button">حفظ الأرقام</button>
+          <button class="btn btn-danger" id="qResetBtn" type="button">تصفير</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويب السجل اليومي -->
+    <section id="tab-log" class="hidden">
+      <div class="card">
+        <h3 style="margin: 0 0 10px; font-size: 16px;">إضافة / تعديل يوم عمل</h3>
+        <div class="grid-2">
+          <div>
+            <label for="logDate">التاريخ</label>
+            <input id="logDate" type="date" />
+          </div>
+          <div>
+            <label for="logOrders">عدد الأوردرات</label>
+            <input id="logOrders" type="number" inputmode="numeric" min="0" step="1" value="0" />
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <label for="logAdvance">سلفة (-)</label>
+          <input id="logAdvance" type="number" inputmode="decimal" min="0" step="1" value="0" />
+        </div>
+        <div class="actions-2">
+          <button class="btn btn-primary" id="saveLogBtn" type="button">حفظ اليوم في السجل</button>
+          <button class="btn btn-soft" id="clearLogFormBtn" type="button">تفريغ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin: 0; font-size: 16px;">تصفية وحساب فترة</h3>
+          <button class="mini-btn" style="background:#ecfdf5; color:#047857;" id="allDatesBtn" type="button">كل الأيام</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="fromDate">من تاريخ</label>
+            <input id="fromDate" type="date" />
+          </div>
+          <div>
+            <label for="toDate">إلى تاريخ</label>
+            <input id="toDate" type="date" />
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <div class="pill"><small>الأيام</small><strong id="fDays">0</strong></div>
+          <div class="pill"><small>الأوردرات</small><strong id="fOrders">0</strong></div>
+          <div class="pill"><small>السلف</small><strong id="fAdvance">0 ج</strong></div>
+        </div>
+        <div class="summary-row">
+          <div class="pill"><small>الإجمالي</small><strong id="fTotal">0 ج</strong></div>
+          <div class="pill" style="grid-column: span 2;"><small>الصافي بعد السلف</small><strong id="fNet">0 ج</strong></div>
+        </div>
+
+        <button class="btn btn-wa" id="fWaBtn" type="button">إرسال تقرير الفترة واتساب</button>
+        <div id="logList"></div>
+      </div>
+    </section>
+
+    <!-- تبويب التقويم -->
+    <section id="tab-calendar" class="hidden">
+      <div class="card">
+        <div class="cal-head">
+          <button class="mini-btn" style="background:#ecfdf5; color:#047857;" id="prevMonthBtn" type="button">السابق</button>
+          <strong id="calTitle"></strong>
+          <button class="mini-btn" style="background:#ecfdf5; color:#047857;" id="nextMonthBtn" type="button">التالي</button>
+        </div>
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calGrid" style="margin-top:6px;"></div>
+      </div>
+    </section>
+
+    <!-- نسخة احتياطية -->
+    <div class="card">
+      <h3 style="margin: 0 0 8px; font-size: 15px;">نسخة احتياطية (بدون نت)</h3>
+      <div class="actions-2">
+        <button class="btn btn-soft" id="exportBtn" type="button">تصدير JSON</button>
+        <button class="btn btn-soft" id="importBtn" type="button">استيراد JSON</button>
+      </div>
+      <input id="importFile" type="file" accept="application/json" class="hidden" />
     </div>
+  </div>
 
-    <!-- رسالة Toast سريعة -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-em-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+  <!-- نافذة الإعدادات -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin: 0 0 12px;">إعدادات الحساب</h3>
+      <div class="grid-2">
+        <div>
+          <label for="setDayRate">أجر اليوم (ج)</label>
+          <input id="setDayRate" type="number" inputmode="decimal" min="0" step="1" />
+        </div>
+        <div>
+          <label for="setOrderRate">أجر الأوردر (ج)</label>
+          <input id="setOrderRate" type="number" inputmode="decimal" min="0" step="1" />
+        </div>
+      </div>
+      <div class="actions-2" style="margin-top:14px;">
+        <button class="btn btn-primary" id="saveSettingsBtn" type="button">حفظ</button>
+        <button class="btn btn-soft" id="closeSettingsBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
 
-    <script>
-        (function () {
-            'use strict';
+  <div class="toast" id="toast"></div>
 
-            const KEY_SETTINGS = 'dlv_settings_v3';
-            const KEY_QUICK    = 'dlv_quick_v3';
-            const KEY_ENTRIES  = 'dlv_entries_v3';
+  <script>
+    (function () {
+      const STORAGE_KEY = "delivery_calc_v3_state";
+      const memoryFallback = {};
 
-            // ذاكرة بديلة في حال تم حظر localStorage داخل WebView أو iframe
-            const memoryStore = {};
+      function readStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return memoryFallback[STORAGE_KEY] || null;
+        }
+      }
 
-            function safeGet(key, fallback) {
-                try {
-                    const raw = window.localStorage.getItem(key);
-                    if (raw !== null) return JSON.parse(raw);
-                } catch (e) {
-                    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) {
-                        return memoryStore[key];
-                    }
-                }
-                return fallback;
-            }
+      function writeStorage(data) {
+        memoryFallback[STORAGE_KEY] = data;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
 
-            function safeSet(key, val) {
-                memoryStore[key] = val;
-                try {
-                    window.localStorage.setItem(key, JSON.stringify(val));
-                } catch (e) {
-                    // تم الحفظ في الذاكرة البديلة
-                }
-            }
+      function todayISO() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
 
-            // تحويل آمن للأرقام يمنع ظهور NaN تماماً
-            function toNum(v) {
-                const n = parseFloat(v);
-                return Number.isFinite(n) && n >= 0 ? n : 0;
-            }
+      const defaultState = {
+        dayRate: 250,
+        orderRate: 25,
+        quick: { days: 26, orders: 500, advance: 0 },
+        logs: [],
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth()
+      };
 
-            function fmt(n) {
-                return Math.round(toNum(n) * 100) / 100;
-            }
+      let state = Object.assign({}, defaultState, readStorage() || {});
+      state.quick = Object.assign({}, defaultState.quick, state.quick || {});
+      if (!Array.isArray(state.logs)) state.logs = [];
 
-            function fmtMoney(n) {
-                const val = Number.isFinite(n) ? n : 0;
-                return val.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج';
-            }
+      const num = (v) => {
+        const n = parseFloat(String(v ?? "").replace(/,/g, ""));
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      };
+      const fmt = (n) => Math.round(n).toLocaleString("en-US") + " ج";
 
-            function todayStr() {
-                const d = new Date();
-                return d.getFullYear() + '-' +
-                    String(d.getMonth() + 1).padStart(2, '0') + '-' +
-                    String(d.getDate()).padStart(2, '0');
-            }
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+      }
 
-            const monthsAr = [
-                'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
-            ];
+      function saveState() {
+        writeStorage(state);
+      }
 
-            // الحالة العامة
-            let settings = safeGet(KEY_SETTINGS, { dayRate: 250, orderRate: 25 });
-            let quick    = safeGet(KEY_QUICK, { days: 26, orders: 500, advances: 0 });
-            let entries  = safeGet(KEY_ENTRIES, {});
-            let calCursor = new Date();
-            let toastTimer = null;
+      function renderRates() {
+        document.getElementById("ratesLabel").textContent =
+          `اليومية: ${num(state.dayRate)} ج • الأوردر: ${num(state.orderRate)} ج`;
+      }
 
-            function byId(id) {
-                return document.getElementById(id);
-            }
+      function renderQuick() {
+        const days = num(document.getElementById("qDays").value);
+        const orders = num(document.getElementById("qOrders").value);
+        const advance = num(document.getElementById("qAdvance").value);
 
-            function showToast(msg) {
-                const el = byId('toast');
-                if (!el) return;
-                el.textContent = msg;
-                el.style.opacity = '1';
-                clearTimeout(toastTimer);
-                toastTimer = setTimeout(function () {
-                    el.style.opacity = '0';
-                }, 2200);
-            }
+        const daysPay = days * num(state.dayRate);
+        const ordersPay = orders * num(state.orderRate);
+        const total = daysPay + ordersPay;
+        const net = total - advance;
 
-            // التبديل بين التبويبات
-            function switchTab(name) {
-                const map = {
-                    quick:    { sec: 'tabQuick',    btn: 'tabBtnQuick' },
-                    daily:    { sec: 'tabDaily',    btn: 'tabBtnDaily' },
-                    calendar: { sec: 'tabCalendar', btn: 'tabBtnCalendar' }
-                };
+        document.getElementById("qDaysCalc").textContent = `أجر الأيام: ${fmt(daysPay)}`;
+        document.getElementById("qOrdersCalc").textContent = `أجر الأوردرات: ${fmt(ordersPay)}`;
+        document.getElementById("qTotal").textContent = fmt(total);
+        document.getElementById("qNet").textContent = fmt(net);
+      }
 
-                Object.keys(map).forEach(function (key) {
-                    const sec = byId(map[key].sec);
-                    const btn = byId(map[key].btn);
-                    if (!sec || !btn) return;
-                    if (key === name) {
-                        sec.classList.remove('hidden');
-                        btn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition bg-white text-em-800 shadow-sm';
-                    } else {
-                        sec.classList.add('hidden');
-                        btn.className = 'py-2.5 rounded-xl text-xs font-bold transition text-em-100 hover:bg-em-600/60';
-                    }
-                });
+      function getFilteredLogs() {
+        const from = document.getElementById("fromDate").value;
+        const to = document.getElementById("toDate").value;
+        return state.logs
+          .filter((item) => {
+            if (from && item.date < from) return false;
+            if (to && item.date > to) return false;
+            return true;
+          })
+          .sort((a, b) => b.date.localeCompare(a.date));
+      }
 
-                if (name === 'daily') renderDaily();
-                if (name === 'calendar') renderCalendar();
-            }
+      function renderLog() {
+        const filtered = getFilteredLogs();
+        const days = filtered.length;
+        const orders = filtered.reduce((s, x) => s + num(x.orders), 0);
+        const advance = filtered.reduce((s, x) => s + num(x.advance), 0);
+        const total = days * num(state.dayRate) + orders * num(state.orderRate);
+        const net = total - advance;
 
-            // ---------------------------------------------------
-            // 1. الحاسبة السريعة
-            // ---------------------------------------------------
-            function calcQuick() {
-                const days     = toNum(byId('qDays').value);
-                const orders   = toNum(byId('qOrders').value);
-                const advances = toNum(byId('qAdvances').value);
-
-                const dayRate   = toNum(settings.dayRate);
-                const orderRate = toNum(settings.orderRate);
-
-                const daysPay   = days * dayRate;
-                const ordersPay = orders * orderRate;
-                const total     = daysPay + ordersPay;
-                const net       = total - advances;
-
-                byId('headerRates').textContent    = 'اليومية: ' + fmt(dayRate) + ' ج • الأوردر: ' + fmt(orderRate) + ' ج';
-                byId('qTotal').textContent         = fmtMoney(total);
-                byId('qNet').textContent           = fmtMoney(net);
-                byId('qDaysFormula').textContent   = fmt(days) + ' × ' + fmt(dayRate) + ' = ' + fmtMoney(daysPay);
-                byId('qOrdersFormula').textContent = fmt(orders) + ' × ' + fmt(orderRate) + ' = ' + fmtMoney(ordersPay);
-
-                quick = { days: days, orders: orders, advances: advances };
-                safeSet(KEY_QUICK, quick);
-            }
-
-            function sendQuickWhatsApp() {
-                calcQuick();
-                const dayRate   = toNum(settings.dayRate);
-                const orderRate = toNum(settings.orderRate);
-                const daysPay   = quick.days * dayRate;
-                const ordersPay = quick.orders * orderRate;
-                const total     = daysPay + ordersPay;
-                const net       = total - quick.advances;
-
-                const msg = [
-                    '*تقرير حساب الدليفري*',
-                    '──────────────',
-                    '• الأيام: ' + fmt(quick.days) + ' يوم (' + fmtMoney(daysPay) + ')',
-                    '• الأوردرات: ' + fmt(quick.orders) + ' أوردر (' + fmtMoney(ordersPay) + ')',
-                    '• الإجمالي (مستحقك): ' + fmtMoney(total),
-                    '• السلف: -' + fmtMoney(quick.advances),
-                    '──────────────',
-                    '*الصافي بعد السلف:* ' + fmtMoney(net)
-                ].join('\n');
-
-                window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-            }
-
-            // ---------------------------------------------------
-            // 2. السجل اليومي
-            // ---------------------------------------------------
-            function addDailyEntry() {
-                const date = byId('dDate').value || todayStr();
-                entries[date] = {
-                    date: date,
-                    orders: toNum(byId('dOrders').value),
-                    advances: toNum(byId('dAdvances').value)
-                };
-                safeSet(KEY_ENTRIES, entries);
-                renderDaily();
-                renderCalendar();
-                showToast('تم حفظ يوم ' + date);
-            }
-
-            function editDailyEntry(date) {
-                const rec = entries[date];
-                byId('dDate').value     = date;
-                byId('dOrders').value   = rec ? toNum(rec.orders) : 0;
-                byId('dAdvances').value = rec ? toNum(rec.advances) : 0;
-                switchTab('daily');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-
-            function deleteDailyEntry(date) {
-                delete entries[date];
-                safeSet(KEY_ENTRIES, entries);
-                renderDaily();
-                renderCalendar();
-                showToast('تم حذف اليوم');
-            }
-
-            function getFilteredDailySummary() {
-                const from      = byId('fFrom').value;
-                const to        = byId('fTo').value;
-                const dayRate   = toNum(settings.dayRate);
-                const orderRate = toNum(settings.orderRate);
-
-                const list = Object.keys(entries)
-                    .map(function (k) { return entries[k]; })
-                    .filter(function (e) {
-                        return e && e.date && (!from || e.date >= from) && (!to || e.date <= to);
-                    })
-                    .sort(function (a, b) {
-                        return b.date.localeCompare(a.date);
-                    });
-
-                let orders = 0;
-                let advances = 0;
-                list.forEach(function (e) {
-                    orders   += toNum(e.orders);
-                    advances += toNum(e.advances);
-                });
-
-                const days      = list.length;
-                const daysPay   = days * dayRate;
-                const ordersPay = orders * orderRate;
-                const total     = daysPay + ordersPay;
-                const net       = total - advances;
-
-                return {
-                    from: from, to: to, list: list,
-                    days: days, orders: orders, advances: advances,
-                    dayRate: dayRate, orderRate: orderRate,
-                    daysPay: daysPay, ordersPay: ordersPay,
-                    total: total, net: net
-                };
-            }
-
-            function renderDaily() {
-                const s = getFilteredDailySummary();
-                byId('dSumDays').textContent     = s.days;
-                byId('dSumOrders').textContent   = fmt(s.orders);
-                byId('dSumAdvances').textContent = fmtMoney(s.advances);
-                byId('dSumTotal').textContent    = fmtMoney(s.total);
-                byId('dSumNet').textContent      = fmtMoney(s.net);
-
-                const container = byId('dailyList');
-                if (s.list.length === 0) {
-                    container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-em-200">لا توجد أيام مسجلة في هذه الفترة</div>';
-                    return;
-                }
-
-                container.innerHTML = s.list.map(function (e) {
-                    const dayTotal = s.dayRate + (toNum(e.orders) * s.orderRate);
-                    const adv      = toNum(e.advances);
-                    const net      = dayTotal - adv;
-                    return (
-                        '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-em-100 flex items-center justify-between gap-2">' +
-                            '<div>' +
-                                '<p class="text-xs font-extrabold text-em-900">' + e.date + '</p>' +
-                                '<p class="text-[11px] text-slate-600 mt-0.5">' +
-                                    'أوردرات: <b class="text-em-700">' + fmt(e.orders) + '</b>' +
-                                    (adv > 0 ? ' • سلفة: <b class="text-orange-600">-' + fmtMoney(adv) + '</b>' : '') +
-                                '</p>' +
-                                '<p class="text-[11px] text-slate-500 mt-0.5">' +
-                                    'الإجمالي: <b>' + fmtMoney(dayTotal) + '</b> • الصافي: <b class="text-em-700">' + fmtMoney(net) + '</b>' +
-                                '</p>' +
-                            '</div>' +
-                            '<div class="flex items-center gap-1.5 shrink-0">' +
-                                '<button type="button" data-action="edit" data-date="' + e.date + '" class="px-3 py-2 rounded-xl bg-em-50 text-em-700 text-xs font-bold">تعديل</button>' +
-                                '<button type="button" data-action="delete" data-date="' + e.date + '" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">حذف</button>' +
-                            '</div>' +
-                        '</div>'
-                    );
-                }).join('');
-            }
-
-            function sendDailyWhatsApp() {
-                const s = getFilteredDailySummary();
-                const periodLabel = (s.from || s.to)
-                    ? 'الفترة: ' + (s.from || 'البداية') + ' إلى ' + (s.to || 'الآن')
-                    : 'كل الأيام المسجلة';
-
-                const msg = [
-                    '*تقرير السجل اليومي - الدليفري*',
-                    periodLabel,
-                    '──────────────',
-                    '• الأيام: ' + s.days + ' يوم (' + fmtMoney(s.daysPay) + ')',
-                    '• الأوردرات: ' + fmt(s.orders) + ' أوردر (' + fmtMoney(s.ordersPay) + ')',
-                    '• الإجمالي: ' + fmtMoney(s.total),
-                    '• السلف: -' + fmtMoney(s.advances),
-                    '──────────────',
-                    '*الصافي بعد السلف:* ' + fmtMoney(s.net)
-                ].join('\n');
-
-                window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-            }
-
-            // ---------------------------------------------------
-            // 3. التقويم الشهري
-            // ---------------------------------------------------
-            function renderCalendar() {
-                const y = calCursor.getFullYear();
-                const m = calCursor.getMonth();
-                byId('calHeader').textContent = monthsAr[m] + ' ' + y;
-
-                const firstDay = new Date(y, m, 1).getDay();
-                const totalDays = new Date(y, m + 1, 0).getDate();
-
-                let html = '';
-                for (let i = 0; i < firstDay; i++) {
-                    html += '<div></div>';
-                }
-                for (let d = 1; d <= totalDays; d++) {
-                    const key = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-                    const rec = entries[key];
-                    if (rec) {
-                        html += '<button type="button" data-cal-date="' + key + '" class="h-12 rounded-xl bg-em-600 text-white flex flex-col items-center justify-center shadow-sm active:scale-95 transition">' +
-                                    '<span class="text-xs font-extrabold leading-none">' + d + '</span>' +
-                                    '<span class="text-[10px] text-em-100 font-bold mt-0.5">' + fmt(rec.orders) + '</span>' +
-                                '</button>';
-                    } else {
-                        html += '<button type="button" data-cal-date="' + key + '" class="h-12 rounded-xl bg-slate-50 text-slate-600 border border-slate-100 flex items-center justify-center text-xs font-semibold active:scale-95 transition">' +
-                                    d +
-                                '</button>';
-                    }
-                }
-                byId('calGrid').innerHTML = html;
-            }
-
-            // ---------------------------------------------------
-            // 4. الإعدادات والنسخ الاحتياطي
-            // ---------------------------------------------------
-            function openSettings() {
-                byId('sDayRate').value   = settings.dayRate;
-                byId('sOrderRate').value = settings.orderRate;
-                const m = byId('settingsModal');
-                m.classList.remove('hidden');
-                m.classList.add('flex');
-            }
-
-            function closeSettings() {
-                const m = byId('settingsModal');
-                m.classList.add('hidden');
-                m.classList.remove('flex');
-            }
-
-            function saveRatesLive() {
-                settings.dayRate   = toNum(byId('sDayRate').value);
-                settings.orderRate = toNum(byId('sOrderRate').value);
-                safeSet(KEY_SETTINGS, settings);
-                calcQuick();
-                renderDaily();
-            }
-
-            function exportJSON() {
-                try {
-                    const blob = new Blob([JSON.stringify({ settings: settings, quick: quick, entries: entries }, null, 2)], { type: 'application/json' });
-                    const url  = URL.createObjectURL(blob);
-                    const a    = document.createElement('a');
-                    a.href     = url;
-                    a.download = 'delivery-backup-' + todayStr() + '.json';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                    showToast('تم تصدير النسخة الاحتياطية');
-                } catch (e) {
-                    showToast('تعذّر التصدير في هذا المتصفح');
-                }
-            }
-
-            function importJSON(ev) {
-                const file = ev.target.files && ev.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    try {
-                        const data = JSON.parse(e.target.result);
-                        if (data.settings) settings = data.settings;
-                        if (data.quick)    quick    = data.quick;
-                        if (data.entries)  entries  = data.entries;
-                        safeSet(KEY_SETTINGS, settings);
-                        safeSet(KEY_QUICK, quick);
-                        safeSet(KEY_ENTRIES, entries);
-                        hydrateInputs();
-                        calcQuick();
-                        renderDaily();
-                        renderCalendar();
-                        showToast('تم استيراد النسخة بنجاح');
-                    } catch (err) {
-                        showToast('الملف غير صالح!');
-                    }
-                };
-                reader.readAsText(file);
-                ev.target.value = '';
-            }
-
-            function hydrateInputs() {
-                byId('qDays').value     = quick.days;
-                byId('qOrders').value   = quick.orders;
-                byId('qAdvances').value = quick.advances || 0;
-                byId('dDate').value     = todayStr();
-            }
-
-            // ---------------------------------------------------
-            // ربط جميع الأحداث (addEventListener) بشكل نظيف وآمن
-            // ---------------------------------------------------
-            function init() {
-                // التبويبات
-                ['tabBtnQuick', 'tabBtnDaily', 'tabBtnCalendar'].forEach(function (id) {
-                    byId(id).addEventListener('click', function () {
-                        switchTab(this.getAttribute('data-tab'));
-                    });
-                });
-
-                // الحاسبة السريعة
-                ['qDays', 'qOrders', 'qAdvances'].forEach(function (id) {
-                    const el = byId(id);
-                    el.addEventListener('input', calcQuick);
-                    el.addEventListener('change', calcQuick);
-                });
-                byId('btnQuickWhatsApp').addEventListener('click', sendQuickWhatsApp);
-                byId('btnQuickSave').addEventListener('click', function () {
-                    calcQuick();
-                    showToast('تم حفظ الأرقام');
-                });
-                byId('btnQuickReset').addEventListener('click', function () {
-                    byId('qDays').value = 0;
-                    byId('qOrders').value = 0;
-                    byId('qAdvances').value = 0;
-                    calcQuick();
-                    showToast('تم التصفير');
-                });
-
-                // السجل اليومي
-                byId('btnAddDaily').addEventListener('click', addDailyEntry);
-                byId('btnClearFilter').addEventListener('click', function () {
-                    byId('fFrom').value = '';
-                    byId('fTo').value = '';
-                    renderDaily();
-                });
-                ['fFrom', 'fTo'].forEach(function (id) {
-                    const el = byId(id);
-                    el.addEventListener('input', renderDaily);
-                    el.addEventListener('change', renderDaily);
-                });
-                byId('btnDailyWhatsApp').addEventListener('click', sendDailyWhatsApp);
-
-                // Event delegation لقائمة الأيام (تعديل / حذف)
-                byId('dailyList').addEventListener('click', function (e) {
-                    const btn = e.target.closest('button[data-action]');
-                    if (!btn) return;
-                    const action = btn.getAttribute('data-action');
-                    const date   = btn.getAttribute('data-date');
-                    if (action === 'edit') editDailyEntry(date);
-                    if (action === 'delete') deleteDailyEntry(date);
-                });
-
-                // التقويم
-                byId('btnPrevMonth').addEventListener('click', function () {
-                    calCursor.setMonth(calCursor.getMonth() - 1);
-                    renderCalendar();
-                });
-                byId('btnNextMonth').addEventListener('click', function () {
-                    calCursor.setMonth(calCursor.getMonth() + 1);
-                    renderCalendar();
-                });
-                byId('calGrid').addEventListener('click', function (e) {
-                    const btn = e.target.closest('button[data-cal-date]');
-                    if (!btn) return;
-                    editDailyEntry(btn.getAttribute('data-cal-date'));
-                });
-
-                // الإعدادات والنسخ الاحتياطي
-                byId('btnOpenSettings').addEventListener('click', openSettings);
-                byId('btnCloseSettingsX').addEventListener('click', closeSettings);
-                byId('btnCloseSettingsDone').addEventListener('click', closeSettings);
-                ['sDayRate', 'sOrderRate'].forEach(function (id) {
-                    const el = byId(id);
-                    el.addEventListener('input', saveRatesLive);
-                    el.addEventListener('change', saveRatesLive);
-                });
-                byId('btnExportJSON').addEventListener('click', exportJSON);
-                byId('inputImportJSON').addEventListener('change', importJSON);
-
-                // التشغيل الأولي
-                hydrateInputs();
-                calcQuick();
-                renderDaily();
-                renderCalendar();
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', init);
-            } else {
-                init();
-            }
-        })();
-    </script>
-</body>
-</html>
+        document.getElementById("
